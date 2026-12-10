@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#14284b" />
+    <meta name="description" content="QR-code attendance management" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- iOS / iPadOS "Add to Home Screen" -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="KU Attendance" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>QR Attendance</title>
+    <style>
+      .boot-splash { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem; background: #0a0f1c; color: #f8fafc; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+      .boot-splash-inner { display: flex; flex-direction: column; align-items: center; gap: 1rem; max-width: 340px; }
+      .boot-splash-logo { max-width: 150px; max-height: 90px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45)); animation: bootPulse 1.6s ease-in-out infinite; }
+      .boot-splash-text { margin: 0; font-size: 0.95rem; font-weight: 600; color: #e2e8f0; line-height: 1.45; }
+      @keyframes bootPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.04); opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <noscript>This application needs JavaScript.</noscript>
+    <div id="root">
+      <div class="boot-splash" role="status" aria-live="polite">
+        <div class="boot-splash-inner">
+          <img src="/images/ku-logo-clean.png" alt="Kampala University" class="boot-splash-logo" />
+          <p class="boot-splash-text">QR Attendance system loading, please wait...</p>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light;
+
+  /* Brand colors */
+  --navy-900: #0d1b33;
+  --navy-800: #14284b;
+  --navy-700: #1d3a6b;
+  --blue-600: #2f6fdc;
+  --blue-500: #4a86ea;
+  --blue-100: #e3edfc;
+  --blue-50: #f0f5fe;
+  --grey-50: #f7f8fb;
+  --grey-100: #f0f2f7;
+  --grey-200: #e1e5ee;
+  --grey-300: #cbd2e0;
+  --grey-500: #6b7488;
+  --grey-700: #3b4254;
+  --green-600: #15803d;
+  --green-100: #dcfce7;
+  --amber-600: #b45309;
+  --amber-100: #fef3c7;
+  --red-600: #b91c1c;
+  --red-100: #fee2e2;
+  --purple-600: #6d28d9;
+  --purple-100: #ede9fe;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sidebar-w: 248px;
+  --header-h: 60px;
+  --focus: 0 0 0 3px rgba(47, 111, 220, 0.45);
+  --ease: 150ms ease;
+
+  /* Theme: Light mode (whitesmoke background) */
+  --bg-page: whitesmoke;
+  --bg-surface: #ffffff;
+  --bg-header: #ffffff;
+  --bg-sidebar: #0f172a;
+  --bg-subtle: #f1f5f9;
+  --color-bg-subtle: #f1f5f9;
+  --border-color: #e2e8f0;
+  --border-subtle: #edf2f7;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --heading-color: #14284b;
+
+  /* Button tokens */
+  --btn-primary-bg: #16a34a;
+  --btn-primary-hover: #15803d;
+  --btn-primary-text: #ffffff;
+
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --card-shadow-hover: 0 12px 24px -4px rgba(0, 0, 0, 0.1), 0 4px 8px -2px rgba(0, 0, 0, 0.06);
+  --card-hover-border: #cbd5e1;
+  --shadow-sm: var(--card-shadow);
+  --shadow-md: 0 4px 14px rgba(13, 27, 51, 0.1);
+}
+
+/* Theme: Dark mode (pure black #000, zero purple) */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #000000;
+  --bg-surface: #0a0a0a;
+  --bg-header: #000000;
+  --bg-sidebar: #000000;
+  --bg-subtle: #141414;
+  --color-bg-subtle: #141414;
+  --border-color: #222222;
+  --border-subtle: #141414;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --heading-color: #f8fafc;
+
+  --navy-800: #f8fafc;
+  --navy-700: #e2e8f0;
+  --navy-900: #000000;
+  --grey-50: #0d0d0d;
+  --grey-100: #141414;
+  --grey-200: #222222;
+  --grey-300: #333333;
+  --grey-500: #94a3b8;
+  --grey-700: #e2e8f0;
+
+  /* Accent & status tokens in dark mode (dark translucent backgrounds, high-contrast text) */
+  --blue-50: #111827;
+  --blue-100: rgba(59, 130, 246, 0.2);
+  --blue-500: #60a5fa;
+  --blue-600: #3b82f6;
+
+  --green-100: rgba(34, 197, 94, 0.2);
+  --green-600: #4ade80;
+
+  --amber-100: rgba(245, 158, 11, 0.2);
+  --amber-600: #fbbf24;
+
+  --red-100: rgba(239, 68, 68, 0.2);
+  --red-600: #f87171;
+
+  --purple-100: rgba(168, 85, 247, 0.2);
+  --purple-600: #c084fc;
+
+  /* Button tokens: vibrant solid primary button with crisp white text */
+  --btn-primary-bg: #16a34a;
+  --btn-primary-hover: #15803d;
+  --btn-primary-text: #ffffff;
+
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 0 1px #1a1a1a;
+  --card-shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.22);
+  --card-hover-border: #3b82f6;
+  --shadow-sm: var(--card-shadow);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.8);
+}

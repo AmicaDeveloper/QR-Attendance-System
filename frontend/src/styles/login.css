@@ -1,0 +1,471 @@
+/* ==========================================================================
+   Kampala University QR Attendance - Modern Glassmorphic Login Layout
+   Replicates the institutional mockup design exactly:
+   - Fullscreen panoramic campus background
+   - Frosted glassmorphism card (blur + saturation + translucent border)
+   - Kampala University crest & dual-tone "QR Attendance MS" header
+   - Sleek dark translucent inputs with golden icons
+   - Golden-amber gradient "Sign In" button
+   - Interactive QR code viewfinder with glowing animated laser scan line
+   - Bottom carousel indicator dots
+   ========================================================================== */
+
+.login-page-container {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 1rem;
+  background-image: url("/images/ku-campus-panorama.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-sizing: border-box;
+}
+
+.login-bg-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.login-bg-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.1s ease-in-out, transform 6s ease-out;
+  will-change: opacity;
+}
+
+.login-bg-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.login-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.35) 0%, rgba(10, 16, 26, 0.75) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Glassmorphic Login Card */
+.login-glass-card {
+  position: relative;
+  z-index: 10;
+  width: min(100%, 385px);
+  background: rgba(22, 33, 50, 0.55);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  padding: 2.25rem 2rem 1.75rem;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Brand Header */
+.login-brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+.login-logo-img {
+  max-width: 190px;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 0.6rem;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+
+.login-app-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.title-gold {
+  color: #f5b738;
+}
+
+.title-white {
+  color: #ffffff;
+}
+
+/* Alert inside dark glass */
+.login-glass-card .alert {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  box-sizing: border-box;
+}
+
+.login-glass-card .alert.error {
+  background: rgba(220, 38, 38, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+
+.login-glass-card .alert.info {
+  background: rgba(30, 64, 175, 0.25);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  color: #bfdbfe;
+}
+
+/* Form Styles */
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.login-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 0.65rem 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  box-sizing: border-box;
+}
+
+.login-input-wrapper:focus-within {
+  border-color: #f5b738;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 3px rgba(245, 183, 56, 0.25);
+}
+
+.login-input-wrapper.has-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.login-input-icon {
+  color: #f5b738;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.login-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 0.95rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.login-pwd-toggle-btn {
+  background: none;
+  border: none;
+  color: #f5b738;
+  opacity: 0.85;
+  cursor: pointer;
+  padding: 0 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s, color 0.2s, transform 0.15s;
+}
+
+.login-pwd-toggle-btn:hover {
+  opacity: 1;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.login-input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.login-error-msg {
+  font-size: 0.78rem;
+  color: #fca5a5;
+  margin-top: 0.3rem;
+  padding-left: 0.35rem;
+  text-align: left;
+}
+
+/* Green Sign In Button (Institutional Kampala University Green) */
+.login-btn-golden,
+.login-btn-green {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-top: 0.25rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.45);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.login-btn-golden:hover:not(:disabled),
+.login-btn-green:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow: 0 6px 22px rgba(22, 163, 74, 0.6);
+}
+
+.login-btn-golden:active:not(:disabled),
+.login-btn-green:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.login-btn-golden:disabled,
+.login-btn-green:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* QR Code Section */
+.login-qr-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.25rem;
+  width: 100%;
+}
+
+.login-qr-hint {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0 0 0.85rem;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+.login-qr-viewfinder {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-qr-img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 4px;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Reticle corner brackets */
+.login-qr-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(255, 255, 255, 0.85);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.login-qr-corner.tl {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 4px;
+}
+
+.login-qr-corner.tr {
+  top: 0;
+  right: 0;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 4px;
+}
+
+.login-qr-corner.bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 4px;
+}
+
+.login-qr-corner.br {
+  bottom: 0;
+  right: 0;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 4px;
+}
+
+/* Animated scanning laser line */
+.login-qr-laser {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f5b738 25%, #ffffff 50%, #f5b738 75%, transparent);
+  box-shadow: 0 0 8px 2px rgba(245, 183, 56, 0.8), 0 0 4px #ffffff;
+  animation: qrLaserScan 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes qrLaserScan {
+  0% {
+    top: 6px;
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    top: 76px;
+    opacity: 0.7;
+  }
+}
+
+/* Carousel dots at bottom of card */
+.login-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1.25rem;
+}
+
+.login-dot {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.38);
+  border-radius: 999px;
+  width: 6px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.login-dot.active {
+  width: 14px;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Helper hints & password recovery link */
+.login-card-footer {
+  margin-top: 1rem;
+  text-align: center;
+  z-index: 10;
+}
+
+.login-forgot-link {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.login-forgot-link:hover {
+  color: #f5b738;
+  text-decoration: underline;
+}
+
+.login-disclaimer {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.72rem;
+  margin-top: 0.65rem;
+  max-width: 380px;
+  text-align: center;
+  z-index: 10;
+}
+
+.login-disclaimer a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: underline;
+}
+
+.login-disclaimer a:hover {
+  color: #f5b738;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 480px) {
+  .login-glass-card {
+    padding: 1.75rem 1.25rem 1.5rem;
+    border-radius: 18px;
+  }
+  
+  .login-app-title {
+    font-size: 1.3rem;
+  }
+  
+  .login-btn-golden {
+    padding: 0.68rem;
+  }
+}
+
+/* Ultra-small 240px screen support */
+@media (max-width: 340px) {
+  .login-page-container {
+    padding: 0.75rem 0.4rem;
+  }
+  .login-glass-card {
+    padding: 1.15rem 0.65rem 1rem;
+    border-radius: 14px;
+  }
+  .login-logo-img {
+    max-width: 130px;
+    max-height: 68px;
+  }
+  .login-app-title {
+    font-size: 1.05rem;
+  }
+  .login-input {
+    font-size: 0.85rem;
+    padding: 0.55rem 0.35rem;
+  }
+  .login-qr-viewfinder {
+    width: 68px;
+    height: 68px;
+  }
+  .login-qr-img {
+    width: 52px;
+    height: 52px;
+  }
+}

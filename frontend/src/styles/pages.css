@@ -1,0 +1,9 @@
+.scanner-box { width: min(100%, 420px); margin: 0 auto; border-radius: var(--radius); overflow: hidden; background: #000; min-height: 260px; }
+.qr-display { display: grid; place-items: center; gap: 0.75rem; text-align: center; }
+.qr-display img { width: min(100%, 420px); image-rendering: pixelated; background: #fff; padding: 12px; border-radius: var(--radius); border: 1px solid var(--grey-200); }
+.qr-display.projector img { width: min(88vh, 88vw); }
+.live-count { font-size: 2.2rem; font-weight: 800; color: var(--navy-800); }
+.activity { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.activity li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--grey-100); }
+.notif { border-left: 4px solid var(--grey-200); }
+.notif.unread { border-left-color: var(--blue-600); background: var(--blue-50); }
