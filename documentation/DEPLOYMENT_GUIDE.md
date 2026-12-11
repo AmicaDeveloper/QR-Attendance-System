@@ -5,7 +5,8 @@ This repository contains a Django REST API and a React/Vite SPA. Deploy with onl
 | Component | Service |
 |---|---|
 | PostgreSQL database | Supabase |
-| Django API and scheduled jobs | Vercel Python Functions / Cron |
+| Django API | Vercel Python Functions |
+| Scheduled jobs | Supabase Cron + Vault |
 | React frontend | Vercel |
 
 Create **two Vercel projects** from the same Git repository: one for the API (`backend/`) and one for the frontend (`frontend/`). The frontend project proxies `/api/...` to the API project so browser API calls remain same-origin, including the HttpOnly refresh-token cookie.
@@ -37,7 +38,7 @@ Production settings enforce SSL for remote PostgreSQL and disable persistent con
 1. In Vercel, import the repository as a new project named **`kuqr-api`**. If the `kuqr-api.vercel.app` domain is unavailable or Vercel assigns a different domain, update the frontend rewrite and CSP in [frontend/vercel.json](../frontend/vercel.json) to that API project's production origin.
 2. Set **Root Directory** to `backend`.
 3. Use Vercel's Django/Python framework detection. The repository has `backend/manage.py`, `backend/requirements.txt`, and `backend/config/wsgi.py`. Keep Vercel's automatic Python dependency installation and Django build behavior; do **not** run migrations as part of the build.
-4. The Python version is pinned to 3.12 in `backend/.python-version`. `backend/vercel.json` sets a 300-second Function maximum duration and defines the four scheduled jobs below.
+4. The Python version is pinned to 3.12 in `backend/.python-version`. `backend/vercel.json` sets a 300-second Function maximum duration. Scheduled jobs are run by Supabase Cron, not Vercel Cron.
 5. Add these variables to the API project's **Production** environment:
 
    | Variable | Value |
@@ -53,7 +54,7 @@ Production settings enforce SSL for remote PostgreSQL and disable persistent con
    | `CSRF_TRUSTED_ORIGINS` | Frontend production origin(s), comma-separated and including `https://` |
    | `NUM_PROXIES` | `1` |
    | `CELERY_TASK_ALWAYS_EAGER` | `True` |
-   | `CRON_SECRET` | Random secret of at least 16 characters, letters/numbers only |
+   | `CRON_SECRET` | Random secret of at least 16 characters, letters/numbers only; store the same value in Supabase Vault |
    | `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
    | `EMAIL_HOST` | Your SMTP provider hostname |
    | `EMAIL_PORT` | `587` |
@@ -123,9 +124,14 @@ The password must pass Django's validators: at least 10 characters, not numeric-
    - `AUDIT_REVIEWER`: privacy/audit review.
 4. Do not create the administrator in Supabase Auth or assign roles with SQL/frontend-only changes. Django checks permissions server-side; the dashboard role controls also audit grants.
 
-## 5. Vercel scheduled jobs
+## 5. Supabase scheduled jobs
 
-`backend/vercel.json` schedules these production-only Cron requests. The Django endpoints compare Vercel's `Authorization: Bearer <CRON_SECRET>` header and return `401` if it is missing or incorrect.
+The API project has no Vercel Cron entries, so its five-minute and hourly schedules do not trigger Vercel Hobby's once-per-day Cron restriction. Supabase Cron sends HTTP requests to the protected Django endpoints using `CRON_SECRET`.
+
+1. In Supabase, enable the `pg_cron`, `pg_net`, and `supabase_vault` extensions (the Vault extension may appear as `vault` in the dashboard).
+2. In **Vault**, create a secret named exactly `vercel_cron_secret`. Its value must be identical to `CRON_SECRET` in the Vercel API project's Production environment. Use the Vault UI; do not put the secret value in the SQL file or commit it.
+3. In the Supabase SQL Editor, run [`supabase/cron_jobs.sql`](../supabase/cron_jobs.sql). It schedules the four jobs below and retrieves the bearer secret from Vault at execution time. The named jobs are upserted if the script is run again.
+4. If the Vercel API domain is not `kuqr-api.vercel.app`, replace that host in `supabase/cron_jobs.sql` before running it.
 
 | Job | UTC schedule | Django command |
 |---|---:|---|
@@ -134,7 +140,7 @@ The password must pass Django's validators: at least 10 characters, not numeric-
 | Purge expired exports | Hourly | `purge_expired_exports` |
 | Purge old records | Sunday at 02:00 | `purge_old_records` |
 
-Vercel Hobby permits only daily cron runs; the 5-minute and hourly schedules need a plan that supports more frequent schedules (Vercel Pro or Enterprise). Cron execution also consumes Function duration/usage. Monitor the Vercel Cron logs, especially for `purge_old_records` and report generation, which may exceed the configured 300-second maximum as data grows.
+`pg_net` queues each HTTP request asynchronously. Supabase Cron history confirms the request was queued; inspect `net._http_response` for the HTTP status and response body to confirm the Django endpoint completed successfully. The Vercel Function is limited to 300 seconds, so monitor `purge_old_records` as data grows.
 
 ## 6. Environment file examples
 
@@ -181,7 +187,7 @@ VITE_DEV_API_TARGET=http://localhost:8000
 3. **Cookie refresh:** allow the session to remain open past the access-token lifetime and verify refresh continues through the same-origin proxy.
 4. **Admin RBAC:** verify the first user can access admin functions and a student account cannot access administrative API operations.
 5. **QR flow:** open a lecturer attendance session, scan its short-lived QR code as an enrolled student, and confirm the attendance record appears.
-6. **Cron and email:** inspect Vercel Cron logs after the configured schedule and test SMTP delivery with a controlled recipient before enabling institutional notifications.
+6. **Cron and email:** inspect Supabase Cron history and `net._http_response` after a scheduled run; test SMTP delivery with a controlled recipient before enabling institutional notifications.
 7. **Backups:** verify Supabase backup/PITR retention for the selected plan and test restoring a backup before relying on it. Database migrations may not be reversible; plan rollback with the database state in mind.
 
 Rotate exposed database, SMTP, Django, and cron secrets promptly, then redeploy affected Vercel projects. Limit Supabase project access and keep the database password and service credentials out of browser bundles.

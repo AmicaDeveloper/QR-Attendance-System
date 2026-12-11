@@ -35,8 +35,8 @@ cd frontend && npm test
 
 ## Deploy to Supabase and Vercel
 - **Database:** Supabase PostgreSQL using its Supavisor Transaction Pooler (port 6543). Production Django settings require SSL and disable persistent connections, server-side cursors, and psycopg prepared statements for pooler compatibility.
-- **Backend:** Vercel Django/Python Function. Create a Vercel project with **Root Directory** `backend`; `backend/vercel.json` configures function duration and protected scheduled jobs. Run database migrations and the one-time administrator bootstrap with production Vercel environment variables using the Vercel CLI.
+- **Backend:** Vercel Django/Python Function. Create a Vercel project with **Root Directory** `backend`; `backend/vercel.json` configures function duration. Run database migrations and the one-time administrator bootstrap with production Vercel environment variables using the Vercel CLI.
 - **Frontend:** Create a separate Vercel project with **Root Directory** `frontend`. Keep `VITE_API_BASE_URL` unset; `frontend/vercel.json` proxies `/api/v1/...` to the backend Vercel project.
-- **Scheduled jobs:** Vercel Cron invokes secret-protected Django management commands. The every-five-minute/hourly schedules require a Vercel plan that supports more than daily runs.
+- **Scheduled jobs:** Supabase Cron invokes secret-protected Django endpoints on Vercel. This keeps the five-minute/hourly schedules without Vercel Cron plan limits; configure `supabase/cron_jobs.sql` and store the shared token in Supabase Vault.
 
 See [documentation/DEPLOYMENT_GUIDE.md](documentation/DEPLOYMENT_GUIDE.md) for exact project setup, environment variables, admin bootstrap, cron schedules, verification steps, and the serverless file-storage limitation.

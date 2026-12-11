@@ -45,10 +45,10 @@ flowchart TB
 
     subgraph AsyncTier ["4. Asynchronous & Maintenance Tier"]
         direction TB
-        VercelCron1["Cron: close_expired_sessions (*/5 min)"]
-        VercelCron2["Cron: send_low_attendance_warnings (15:00 UTC)"]
-        VercelCron3["Cron: purge_expired_exports (Hourly)"]
-        VercelCron4["Cron: purge_old_records (Weekly)"]
+        SupabaseCron1["Cron: close_expired_sessions (*/5 min)"]
+        SupabaseCron2["Cron: send_low_attendance_warnings (15:00 UTC)"]
+        SupabaseCron3["Cron: purge_expired_exports (Hourly)"]
+        SupabaseCron4["Cron: purge_old_records (Weekly)"]
         SMTPGateway["Institutional SMTP Mailer\n(Password Resets, Attendance Alerts)"]
     end
 
@@ -74,10 +74,10 @@ flowchart TB
     ConnectionPool --> RelationalDB
     RelationalDB --- AppendOnlyTriggers
 
-    VercelCron1 -->|"Secret-protected HTTP"| DjangoREST
-    VercelCron2 -->|"Secret-protected HTTP"| DjangoREST
-    VercelCron3 -->|"Secret-protected HTTP"| DjangoREST
-    VercelCron4 -->|"Secret-protected HTTP"| DjangoREST
+    SupabaseCron1 -->|"Vault secret + HTTP"| DjangoREST
+    SupabaseCron2 -->|"Vault secret + HTTP"| DjangoREST
+    SupabaseCron3 -->|"Vault secret + HTTP"| DjangoREST
+    SupabaseCron4 -->|"Vault secret + HTTP"| DjangoREST
 
     DjangoModules -.->|"TLS SMTP"| SMTPGateway
 ```

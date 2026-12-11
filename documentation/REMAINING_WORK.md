@@ -32,7 +32,7 @@
 - **Responsive & Accessible Design:** Pure CSS styling adhering to tokens in `tokens.css`, high-contrast UI, full keyboard accessibility, and screen reader semantic HTML.
 
 ### Phase 12–13: Security & Deployment Configuration
-- **Vercel backend (`backend/vercel.json`):** Django Python Function configuration and Cron schedules for the existing maintenance commands. The endpoints require the `CRON_SECRET` bearer token.
+- **Vercel backend (`backend/vercel.json`):** Django Python Function configuration. Maintenance endpoints require the `CRON_SECRET` bearer token; schedules are configured in Supabase Cron.
 - **Vercel frontend (`frontend/vercel.json`):** Same-origin API rewrites to the Vercel backend and browser security headers.
 - **Supabase database:** PostgreSQL via the Supavisor transaction pooler. Apply migrations and bootstrap the initial Super Administrator manually with Vercel production environment variables; never migrate or bootstrap as an unreviewed deployment build side effect.
 - **Production readiness:** Configure durable Supabase Storage for Django file fields before using report-export/import flows; Vercel Function local storage is ephemeral.

@@ -4,23 +4,5 @@
     "config/wsgi.py": {
       "maxDuration": 300
     }
-  },
-  "crons": [
-    {
-      "path": "/api/v1/cron/close-expired-sessions/",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/v1/cron/send-low-attendance-warnings/",
-      "schedule": "0 15 * * *"
-    },
-    {
-      "path": "/api/v1/cron/purge-expired-exports/",
-      "schedule": "0 * * * *"
-    },
-    {
-      "path": "/api/v1/cron/purge-old-records/",
-      "schedule": "0 2 * * 0"
-    }
-  ]
+  }
 }
