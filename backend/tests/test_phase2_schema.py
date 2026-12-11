@@ -182,6 +182,43 @@ class BootstrapAndHealth(TestCase):
         self.assertTrue(UserRole.objects.filter(user__email="root@example.test", role__code="SUPER_ADMIN").exists())
         self.assertTrue(AuditEvent.objects.filter(action="ACCOUNT_BOOTSTRAP").exists())
 
+    def test_bootstrap_supports_flags_and_blocks_duplicate_email(self):
+        existing = make_user("staff")
+        with self.assertRaises(CommandError):
+            call_command(
+                "bootstrap_superadmin",
+                email=existing.email,
+                password="Str0ng-Synthetic-Pw!",
+            )
+        with mock.patch.dict(os.environ, {"BOOTSTRAP_ADMIN_NAME": ""}):
+            call_command(
+                "bootstrap_superadmin",
+                email="FlagAdmin@Example.test",
+                password="Str0ng-Synthetic-Pw!",
+                name="",
+                stdout=StringIO(),
+            )
+        u = User.objects.get(email="flagadmin@example.test")
+        self.assertEqual(u.full_name, "System Administrator")
+        self.assertTrue(UserRole.objects.filter(user=u, role__code="SUPER_ADMIN").exists())
+
+    def test_run_migration_command_rejects_unknown_and_missing_url(self):
+        import run_migration_command
+
+        with self.assertRaises(SystemExit):
+            run_migration_command.main(["dropdb"])
+        with mock.patch.dict(os.environ, {"MIGRATION_DATABASE_URL": ""}, clear=False):
+            with mock.patch("run_migration_command._load_env_file"):
+                with self.assertRaises(SystemExit):
+                    run_migration_command.main(["migrate"])
+        with mock.patch.dict(
+            os.environ,
+            {"MIGRATION_DATABASE_URL": "postgresql://postgres: ref:pw @ example.com:5432/postgres"},
+            clear=False,
+        ):
+            with self.assertRaises(SystemExit):
+                run_migration_command.main(["check_connection"])
+
     def test_health_endpoint_reports_database_ok(self):
         resp = self.client.get("/api/v1/health/")
         self.assertEqual(resp.status_code, 200)

@@ -3,7 +3,7 @@ select cron.schedule(
     '*/5 * * * *',
     $cron$
     select net.http_get(
-        url := 'https://kuqr-api.vercel.app/api/v1/cron/close-expired-sessions/',
+        url := 'https://qr-attendance-system-azure.vercel.app/api/v1/cron/close-expired-sessions/',
         headers := jsonb_build_object(
             'Authorization',
             'Bearer ' || (
@@ -22,7 +22,7 @@ select cron.schedule(
     '0 15 * * *',
     $cron$
     select net.http_get(
-        url := 'https://kuqr-api.vercel.app/api/v1/cron/send-low-attendance-warnings/',
+        url := 'https://qr-attendance-system-azure.vercel.app/api/v1/cron/send-low-attendance-warnings/',
         headers := jsonb_build_object(
             'Authorization',
             'Bearer ' || (
@@ -41,7 +41,7 @@ select cron.schedule(
     '0 * * * *',
     $cron$
     select net.http_get(
-        url := 'https://kuqr-api.vercel.app/api/v1/cron/purge-expired-exports/',
+        url := 'https://qr-attendance-system-azure.vercel.app/api/v1/cron/purge-expired-exports/',
         headers := jsonb_build_object(
             'Authorization',
             'Bearer ' || (
@@ -60,7 +60,7 @@ select cron.schedule(
     '0 2 * * 0',
     $cron$
     select net.http_get(
-        url := 'https://kuqr-api.vercel.app/api/v1/cron/purge-old-records/',
+        url := 'https://qr-attendance-system-azure.vercel.app/api/v1/cron/purge-old-records/',
         headers := jsonb_build_object(
             'Authorization',
             'Bearer ' || (
