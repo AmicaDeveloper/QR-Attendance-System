@@ -123,7 +123,7 @@ REST_FRAMEWORK = {
     },
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
     "DEFAULT_RENDERER_CLASSES": ("apps.core.renderers.EnvelopeJSONRenderer",),
-    "NUM_PROXIES": env.int("NUM_PROXIES", default=0),  # set to 1 on Render so throttles see the client IP
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
 }
 
 SIMPLE_JWT = {
@@ -180,7 +180,7 @@ REFRESH_COOKIE_PATH = "/api/v1/auth/"
 REFRESH_COOKIE_SECURE = env.bool("REFRESH_COOKIE_SECURE", default=not DEBUG)
 REFRESH_COOKIE_SAMESITE = env("REFRESH_COOKIE_SAMESITE", default="Lax")
 
-# Shared cache so throttles work across gunicorn workers: Redis if configured, else the database cache.
+# Shared cache across function instances: Redis if configured, else the database cache.
 if env("REDIS_CACHE_URL", default=""):
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": env("REDIS_CACHE_URL")}}
 else:

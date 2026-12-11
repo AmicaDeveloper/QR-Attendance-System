@@ -1,8 +1,13 @@
 import base64
+import hmac
+import os
+from io import StringIO
 
+from django.core.management import call_command
 from django.db import connection
 from django.db.models import Max
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
+from django.views.decorators.http import require_GET
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers as drf_serializers
 from rest_framework import status
@@ -25,8 +30,35 @@ from .branding import (
 from .models import LoginSlide, SiteBranding
 
 
+CRON_COMMANDS = {
+    "close-expired-sessions": "close_expired_sessions",
+    "send-low-attendance-warnings": "send_low_attendance_warnings",
+    "purge-expired-exports": "purge_expired_exports",
+    "purge-old-records": "purge_old_records",
+}
+
+
+@require_GET
+def run_scheduled_command(request, command_name):
+    secret = os.environ.get("CRON_SECRET", "")
+    if not secret:
+        return JsonResponse({"success": False, "error": "Cron endpoint is not configured."}, status=503)
+    if not hmac.compare_digest(request.headers.get("Authorization", ""), f"Bearer {secret}"):
+        return JsonResponse({"success": False, "error": "Unauthorized."}, status=401)
+
+    command = CRON_COMMANDS.get(command_name)
+    if command is None:
+        return JsonResponse({"success": False, "error": "Unknown scheduled command."}, status=404)
+
+    output = StringIO()
+    call_command(command, stdout=output)
+    response = JsonResponse({"success": True, "command": command, "output": output.getvalue()})
+    response["Cache-Control"] = "no-store"
+    return response
+
+
 class HealthView(APIView):
-    """Unauthenticated liveness + database connectivity check (used by Render)."""
+    """Unauthenticated liveness and database connectivity check."""
 
     permission_classes = [AllowAny]
     authentication_classes: list = []

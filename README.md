@@ -33,10 +33,10 @@ cd backend  && python manage.py test tests --settings=config.settings.testing   
 cd frontend && npm test
 ```
 
-## Deploy to Supabase (Database), Render (Backend) & Vercel (Frontend)
-- **Database (Supabase PostgreSQL):** Create a Supabase project, open **Connect → Transaction pooler (port 6543)**, and copy the URI (`postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require`). `config/settings/production.py` automatically configures `sslmode=require`, `CONN_MAX_AGE=0`, `DISABLE_SERVER_SIDE_CURSORS=True`, and `prepare_threshold=None` for Supabase's Supavisor pooler.
-- **Backend (Render):** Use the root `render.yaml` Blueprint (or create a Web Service with Root Directory `backend`, Build Command `bash build.sh`, Start Command `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3`, Health Check Path `/api/v1/health/`). Set `DATABASE_URL` to your Supabase Pooler URI, plus `DJANGO_SETTINGS_MODULE=config.settings.production`, `DB_USE_POOLER=True`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`.
-- **Frontend (Vercel):** Import the repository in Vercel and set **Root Directory** to `frontend` (Build Command `npm run build`, Output Directory `dist`). Leave `VITE_API_BASE_URL` unset so `/api/v1/...` routes same-origin through `frontend/vercel.json`. Update the Render backend URL in `frontend/vercel.json` if your Render service URL changes.
+## Deploy to Supabase and Vercel
+- **Database:** Supabase PostgreSQL using its Supavisor Transaction Pooler (port 6543). Production Django settings require SSL and disable persistent connections, server-side cursors, and psycopg prepared statements for pooler compatibility.
+- **Backend:** Vercel Django/Python Function. Create a Vercel project with **Root Directory** `backend`; `backend/vercel.json` configures function duration and protected scheduled jobs. Run database migrations and the one-time administrator bootstrap with production Vercel environment variables using the Vercel CLI.
+- **Frontend:** Create a separate Vercel project with **Root Directory** `frontend`. Keep `VITE_API_BASE_URL` unset; `frontend/vercel.json` proxies `/api/v1/...` to the backend Vercel project.
+- **Scheduled jobs:** Vercel Cron invokes secret-protected Django management commands. The every-five-minute/hourly schedules require a Vercel plan that supports more than daily runs.
 
-## Scheduled jobs (configured in `render.yaml`)
-`close_expired_sessions`, `send_low_attendance_warnings`, `purge_old_records`, `purge_expired_exports` (all `manage.py` commands).
+See [documentation/DEPLOYMENT_GUIDE.md](documentation/DEPLOYMENT_GUIDE.md) for exact project setup, environment variables, admin bootstrap, cron schedules, verification steps, and the serverless file-storage limitation.

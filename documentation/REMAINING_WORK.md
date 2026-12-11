@@ -32,19 +32,15 @@
 - **Responsive & Accessible Design:** Pure CSS styling adhering to tokens in `tokens.css`, high-contrast UI, full keyboard accessibility, and screen reader semantic HTML.
 
 ### Phase 12–13: Security & Deployment Configuration
-- **Render Infrastructure-as-Code (`backend/render.yaml`):**
-  - Managed PostgreSQL 16 database.
-  - Gunicorn + WhiteNoise Python Web Service.
-  - 4 Automated Cron Jobs: `close_expired_sessions` (every 15 min), `send_low_attendance_warnings` (daily at 06:00 UTC), `purge_expired_exports` (hourly), and `purge_old_records` (weekly).
-- **Vercel Edge Configuration (`frontend/vercel.json`):**
-  - Reverse proxy destination rewrites for `/api/v1/:path*`.
-  - Security headers: `Permissions-Policy: camera=(self)`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`.
-- **Automated Bootstrap:** `backend/build.sh` automatically runs migrations, collects static assets, and idempotently provisions the initial Super Administrator.
+- **Vercel backend (`backend/vercel.json`):** Django Python Function configuration and Cron schedules for the existing maintenance commands. The endpoints require the `CRON_SECRET` bearer token.
+- **Vercel frontend (`frontend/vercel.json`):** Same-origin API rewrites to the Vercel backend and browser security headers.
+- **Supabase database:** PostgreSQL via the Supavisor transaction pooler. Apply migrations and bootstrap the initial Super Administrator manually with Vercel production environment variables; never migrate or bootstrap as an unreviewed deployment build side effect.
+- **Production readiness:** Configure durable Supabase Storage for Django file fields before using report-export/import flows; Vercel Function local storage is ephemeral.
 
 ### Phase 14: Institutional Documentation Suite
 1. `documentation/API_DOCUMENTATION.md` — Complete REST API reference, request/response envelopes, authentication headers, error formats, and endpoints.
 2. `documentation/DATABASE_SCHEMA.md` — Relational schema, Mermaid ERD, column types, constraints, cascade/protect rules, append-only triggers, and indexing matrix.
-3. `documentation/DEPLOYMENT_GUIDE.md` — Step-by-step production rollout guide for Render and Vercel, secrets management, and smoke tests.
+3. `documentation/DEPLOYMENT_GUIDE.md` — Step-by-step Supabase and Vercel rollout guide, secrets management, and smoke tests.
 4. `documentation/USER_GUIDE.md` — Operational manual for Super Admins, Academic Admins, Lecturers, Students, and Audit Reviewers.
 5. `documentation/TEST_REPORT.md` — Comprehensive test verification metrics across 358 backend tests, 149 vitest tests, and contract scripts.
 6. `documentation/COMPLIANCE_PRIVACY.md` — Compliance analysis under Uganda DPPA 2019 and Persons with Disabilities Act 2020, data retention, and ethical boundaries.
@@ -53,5 +49,5 @@
 
 ## 3. Next Steps for University Stakeholders (Institutional Rollout)
 1. **Senate & Legal Ratification:** Formally review `COMPLIANCE_PRIVACY.md` with the Kampala University Legal Counsel and Data Protection Officer.
-2. **Infrastructure Provisioning:** Apply `backend/render.yaml` on Render and connect `frontend/` to Vercel following `DEPLOYMENT_GUIDE.md`.
+2. **Infrastructure Provisioning:** Create Supabase PostgreSQL and separate Vercel API/frontend projects following `DEPLOYMENT_GUIDE.md`.
 3. **Pilot Campus Testing:** Conduct initial pilot testing at Ggaba Main Campus across designated faculties prior to university-wide semester deployment.

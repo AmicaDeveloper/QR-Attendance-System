@@ -8,10 +8,12 @@ from .views import (
     HealthView,
     branding_icon_view,
     branding_manifest_view,
+    run_scheduled_command,
 )
 
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
+    path("cron/<str:command_name>/", run_scheduled_command, name="scheduled-command"),
     path("branding/", BrandingView.as_view(), name="branding"),
     path("branding/logo/", BrandingLogoView.as_view(), name="branding-logo"),
     path("branding/slides/", BrandingSlideListCreateView.as_view(), name="branding-slides"),

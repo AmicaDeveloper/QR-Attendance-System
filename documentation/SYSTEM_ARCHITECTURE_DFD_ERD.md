@@ -26,14 +26,12 @@ flowchart TB
         direction TB
         VercelEdge["Vercel Edge Network\n(SSL Termination, Global Anycast CDN)"]
         EdgeHeaders["Security Headers\n(Permissions-Policy: camera=(self),\nCSP, X-Frame-Options: DENY)"]
-        EdgeProxy["Reverse Proxy Layer\n(Rewrite /api/v1/:path* -> Render)"]
+        EdgeProxy["Reverse Proxy Layer\n(Rewrite /api/v1/:path* -> Vercel Django API)"]
     end
 
-    subgraph AppTier ["3. Application & API Tier (Render Web Service)"]
+    subgraph AppTier ["3. Application & API Tier (Vercel Python Function)"]
         direction TB
-        Gunicorn["Gunicorn WSGI Master (3 Workers, 2 Threads)"]
-        WhiteNoise["WhiteNoise (Static Asset Delivery)"]
-        DjangoREST["Django 5 + Django REST Framework"]
+        DjangoREST["Django 5 + Django REST Framework\n(Vercel WSGI Function)"]
         
         subgraph DjangoModules ["Core Modular Subsystems"]
             AuthMod["Authentication & RBAC\n(SimpleJWT, Lockout Throttling)"]
@@ -47,17 +45,17 @@ flowchart TB
 
     subgraph AsyncTier ["4. Asynchronous & Maintenance Tier"]
         direction TB
-        RenderCron1["Cron: close_expired_sessions (*/15 min)"]
-        RenderCron2["Cron: send_low_attendance_warnings (06:00 UTC)"]
-        RenderCron3["Cron: purge_expired_exports (Hourly)"]
-        RenderCron4["Cron: purge_old_records (Weekly)"]
+        VercelCron1["Cron: close_expired_sessions (*/5 min)"]
+        VercelCron2["Cron: send_low_attendance_warnings (15:00 UTC)"]
+        VercelCron3["Cron: purge_expired_exports (Hourly)"]
+        VercelCron4["Cron: purge_old_records (Weekly)"]
         SMTPGateway["Institutional SMTP Mailer\n(Password Resets, Attendance Alerts)"]
     end
 
-    subgraph DataTier ["5. Data & Persistence Tier (Render Managed PostgreSQL 16)"]
+    subgraph DataTier ["5. Data & Persistence Tier (Supabase PostgreSQL)"]
         direction TB
-        ConnectionPool["Connection Handler (psycopg3)"]
-        RelationalDB[("PostgreSQL 16 Engine\n(ACID, Compound Indexes, Foreign Keys)")]
+        ConnectionPool["Supavisor Transaction Pooler\n(psycopg3, SSL)"]
+        RelationalDB[("PostgreSQL Engine\n(ACID, Compound Indexes, Foreign Keys)")]
         AppendOnlyTriggers["Database-Level Append-Only Triggers\n(PL/pgSQL: Prevent UPDATE & DELETE\non Audit Events and Record Revisions)"]
     end
 
@@ -68,20 +66,18 @@ flowchart TB
 
     VercelEdge --- EdgeHeaders
     VercelEdge --> EdgeProxy
-    EdgeProxy -->|"HTTPS REST API / JSON"| Gunicorn
+    EdgeProxy -->|"HTTPS REST API / JSON"| DjangoREST
     
-    Gunicorn --> WhiteNoise
-    Gunicorn --> DjangoREST
     DjangoREST --> DjangoModules
 
     DjangoModules --> ConnectionPool
     ConnectionPool --> RelationalDB
     RelationalDB --- AppendOnlyTriggers
 
-    RenderCron1 -->|"Management Command"| DjangoREST
-    RenderCron2 -->|"Management Command"| DjangoREST
-    RenderCron3 -->|"Management Command"| DjangoREST
-    RenderCron4 -->|"Management Command"| DjangoREST
+    VercelCron1 -->|"Secret-protected HTTP"| DjangoREST
+    VercelCron2 -->|"Secret-protected HTTP"| DjangoREST
+    VercelCron3 -->|"Secret-protected HTTP"| DjangoREST
+    VercelCron4 -->|"Secret-protected HTTP"| DjangoREST
 
     DjangoModules -.->|"TLS SMTP"| SMTPGateway
 ```
@@ -99,13 +95,14 @@ flowchart TB
 - **State & Communication:** Axios instance with automatic request interceptor for JWT injection and response interceptor for seamless `401 Unauthorized` token refreshing; React Context API for global authentication state.
 
 #### 2. Application & API Tier (Backend)
-- **Framework:** Python 3.14 + Django 5 + Django REST Framework.
-- **Serving Architecture:** Gunicorn WSGI server running 3 workers and 2 threads behind WhiteNoise for compressed, immutable static file serving.
+- **Framework:** Python 3.12 + Django 5 + Django REST Framework.
+- **Serving Architecture:** Vercel Python WSGI Function; Vercel builds and serves Django static assets through its CDN.
 - **Authentication & Security:** Django Simple JWT with Argon2id/PBKDF2 password hashing, IP-aware brute-force rate-limiting, and account lockout after 5 consecutive failed attempts.
 - **Document Generation:** Native Python ReportLab engine rendering official university PDF attendance sheets and openpyxl generating multi-tab Excel workbooks.
 
-#### 3. Data & Storage Tier (PostgreSQL 16)
-- **Storage Engine:** Managed PostgreSQL 16 using `psycopg3`.
+#### 3. Data & Storage Tier (Supabase PostgreSQL)
+- **Storage Engine:** Supabase PostgreSQL using `psycopg3` through the Supavisor transaction pooler.
+- **File storage:** Django's current local file storage is not durable across Vercel Function invocations; Supabase Storage integration is required before production use of persisted report/import files.
 - **Database Immutability:** PL/pgSQL triggers (`kuqr_prevent_modification`) enforce strict append-only constraints on `audit_logs_auditevent` and `attendance_attendancerecordrevision`. Any attempt to `UPDATE` or `DELETE` these rows generates an uncatchable database exception.
 - **Referential Integrity:** `ON DELETE RESTRICT` / `PROTECT` semantics on all academic structure and identity tables prevent cascading data loss.
 

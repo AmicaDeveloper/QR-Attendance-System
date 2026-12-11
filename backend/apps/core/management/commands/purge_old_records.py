@@ -1,4 +1,4 @@
-"""Apply the data-retention settings. Run daily (e.g. a Render cron job).
+"""Apply the data-retention settings. Run daily (e.g. a Vercel Cron Job).
 
 Purged: check-in attempt logs, QR token hashes of finished sessions, old notifications, expired report files.
 Never purged here: audit events and attendance revision history (append-only by design) and attendance records themselves

@@ -186,3 +186,37 @@ class BootstrapAndHealth(TestCase):
         resp = self.client.get("/api/v1/health/")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()["data"]["database"], "ok")
+
+    def test_scheduled_command_requires_configured_secret(self):
+        with mock.patch.dict(os.environ, {"CRON_SECRET": ""}):
+            resp = self.client.get("/api/v1/cron/close-expired-sessions/")
+        self.assertEqual(resp.status_code, 503)
+
+    def test_scheduled_command_rejects_invalid_secret(self):
+        with mock.patch.dict(os.environ, {"CRON_SECRET": "test-secret-value"}):
+            resp = self.client.get(
+                "/api/v1/cron/close-expired-sessions/",
+                HTTP_AUTHORIZATION="Bearer incorrect",
+            )
+        self.assertEqual(resp.status_code, 401)
+
+    def test_scheduled_command_runs_only_after_secret_validation(self):
+        with mock.patch.dict(os.environ, {"CRON_SECRET": "test-secret-value"}):
+            with mock.patch("apps.core.views.call_command") as run_command:
+                resp = self.client.get(
+                    "/api/v1/cron/close-expired-sessions/",
+                    HTTP_AUTHORIZATION="Bearer test-secret-value",
+                )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["command"], "close_expired_sessions")
+        run_command.assert_called_once()
+
+    def test_scheduled_command_does_not_run_unlisted_command(self):
+        with mock.patch.dict(os.environ, {"CRON_SECRET": "test-secret-value"}):
+            with mock.patch("apps.core.views.call_command") as run_command:
+                resp = self.client.get(
+                    "/api/v1/cron/not-a-command/",
+                    HTTP_AUTHORIZATION="Bearer test-secret-value",
+                )
+        self.assertEqual(resp.status_code, 404)
+        run_command.assert_not_called()

@@ -4,14 +4,12 @@ from .base import *  # noqa
 
 DEBUG = False
 
-# Render injects RENDER_EXTERNAL_HOSTNAME automatically; allow it so health checks and API requests succeed.
-_render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
-if _render_host:
-    if _render_host not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS = [*ALLOWED_HOSTS, _render_host]
-    _render_origin = f"https://{_render_host}"
-    if _render_origin not in CSRF_TRUSTED_ORIGINS:
-        CSRF_TRUSTED_ORIGINS = [*CSRF_TRUSTED_ORIGINS, _render_origin]
+for _vercel_host_variable in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    _vercel_host = os.environ.get(_vercel_host_variable, "").strip()
+    if _vercel_host:
+        _vercel_host = _vercel_host.removeprefix("https://").removeprefix("http://").split("/", 1)[0]
+        if _vercel_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS = [*ALLOWED_HOSTS, _vercel_host]
 
 # Supabase PostgreSQL (and remote Postgres) production hardening:
 # - Require SSL for remote hosts (Supabase requires sslmode=require).
